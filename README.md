@@ -2,12 +2,12 @@
 
 # Before Installation
 
-Install the lsb-core and lsb packages for Ubuntu 16.04 : $ sudo apt install lsb-core and $ sudo apt install lsb
+Install the lsb-release package for modern Ubuntu versions : $ sudo apt install lsb-release
 
 Update the package database : $ sudo apt update
 
-Upgrade you system using the "-f" parameter .This will attempt to correct a system which has broken dependencies:
-$ sudo apt upgrade -f . 
+Upgrade your system using the "-f" parameter. This will attempt to correct a system which has broken dependencies:
+$ sudo apt upgrade -f 
 
 ## Installation
 
@@ -16,7 +16,10 @@ with other distributions.
 
 Tested with:
 
-- Ubuntu 16.04 LTS
+- Ubuntu 20.04 LTS
+- Ubuntu 22.04 LTS  
+- Ubuntu 24.04 LTS
+- <strike>Ubuntu 16.04 LTS (legacy)</strike>
 - <strike>Ubuntu 15.10</strike>
 
 ### Distribution installation details:

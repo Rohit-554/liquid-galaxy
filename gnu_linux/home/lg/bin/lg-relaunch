@@ -42,17 +42,17 @@ while getopts :hf: opt; do
 done
 
 RELAUNCH_CMD="\
-if [ -f /etc/init/lxdm.conf ]; then
+if systemctl is-enabled lxdm >/dev/null 2>&1; then
   export SERVICE=lxdm
-elif [ -f /etc/init/lightdm.conf ]; then
+elif systemctl is-enabled lightdm >/dev/null 2>&1; then
   export SERVICE=lightdm
 else
   exit 1
 fi
-if [[ \$(service \$SERVICE status) =~ 'stop' ]]; then
-  service \${SERVICE} start
+if systemctl is-active \$SERVICE | grep -q inactive; then
+  systemctl start \${SERVICE}
 else
-  service \${SERVICE} restart
+  systemctl restart \${SERVICE}
 fi
 "
 

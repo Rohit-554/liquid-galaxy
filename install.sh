@@ -201,12 +201,12 @@ echo "Upgrading system packages ..."
 sudo apt-get -yq update
 
 echo "Installing new packages..."
-sudo apt-get install -yq python3 python3-pip tcpdump git chromium-browser nautilus openssh-server sshpass squid3 squid-cgi apache2 xdotool unclutter lsb-core lsb libc6-dev-i386 gcc
+sudo apt-get install -yq python3 python3-pip tcpdump git chromium-browser nautilus openssh-server sshpass squid squid-cgi apache2 xdotool unclutter lsb-release libc6-dev-i386 gcc
 
 pip3 install evdev
 
 echo "Installing lsb packages..."
-sudo apt-get install -yq lsb-core lsb
+sudo apt-get install -yq lsb-release
 
 if [ $INSTALL_DRIVERS == true ] ; then
 
@@ -214,7 +214,7 @@ if [ $INSTALL_DRIVERS == true ] ; then
 
 	sudo apt-get install -yq libfontconfig1:i386 libx11-6:i386 libxrender1:i386 libxext6:i386 libglu1-mesa:i386 libglib2.0-0:i386 libsm6:i386
 	
-    sudo apt-get install nvidia-361
+    sudo apt-get install nvidia-driver-470
 
 fi
 
@@ -280,6 +280,12 @@ sudo cp -r . $HOME
 cd - > /dev/null
 
 sudo cp -r $USER_PATH/gnu_linux/etc/ $USER_PATH/gnu_linux/patches/ $USER_PATH/gnu_linux/sbin/ /
+sudo cp -r $USER_PATH/gnu_linux/usr/ /
+
+# Install systemd services (replace old upstart services)
+sudo systemctl daemon-reload
+sudo systemctl enable liquid-galaxy.service
+sudo chmod +x /usr/local/bin/liquid-galaxy-start
 
 sudo chmod 0440 /etc/sudoers.d/42-lg
 sudo ln -s /etc/apparmor.d/sbin.dhclient /etc/apparmor.d/disable/

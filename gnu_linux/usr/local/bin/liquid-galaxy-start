@@ -1,0 +1,48 @@
+#!/bin/bash
+# Liquid Galaxy startup race breaker - systemd version
+# Migrated from Upstart init script
+
+logger -p local3.info "Liquid Galaxy race breaker starting"
+
+ready=no
+timeout=1
+while [ "$ready" = "no" ] && [ $timeout -le 180 ]; do
+    logger -p local3.info "race breaker: timeout = \"$timeout\""
+    timeoutsleep=1
+    
+    # Check squid service and network connectivity
+    if [ -n "$( pgrep -f 'sbin\/squid' )" ] && ( wget -q -t 1 -T 6 -O /dev/null --header='Host: www.endpoint.com' "http://www.endpoint.com/robots.txt" ); then
+        logger -p local3.info "race breaker: squid-ok"
+        # Emit squid-ok signal for systemd
+        /bin/systemctl --no-block start liquid-galaxy-squid-ready.target 2>/dev/null || true
+    else
+        if [ $timeout -ge 30 ]; then
+            logger -p local3.info "race breaker: squid-restart"
+            systemctl restart squid &
+            # increase sleep time if we restarted squid
+            timeoutsleep=12
+        fi
+        timeout=$((${timeout}+${timeoutsleep}))
+        sleep ${timeoutsleep}
+        continue
+    fi
+    
+    # Check persona configuration
+    if [ -f /home/lg/personavars.txt ] && ( ifconfig -a | grep -qc "\:$( awk -F '=' '/OCTET/ { print $NF }' /home/lg/personavars.txt )" ); then
+        logger -p local3.info "race breaker: persona-ok"
+        # Emit persona-ok signal for systemd
+        /bin/systemctl --no-block start liquid-galaxy-persona-ready.target 2>/dev/null || true
+    else
+        logger -p local3.info "race breaker: persona-no"
+        timeout=$((${timeout}+${timeoutsleep}))
+        sleep ${timeoutsleep}
+        continue
+    fi
+    
+    ready=yes
+    logger -p local3.info "race breaker: galaxy-ok"
+    # Emit galaxy-ok signal for systemd
+    /bin/systemctl --no-block start liquid-galaxy-ready.target 2>/dev/null || true
+done
+
+exit 0
